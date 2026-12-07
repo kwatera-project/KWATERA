@@ -172,10 +172,12 @@ jobs:
             if ./mvnw --version; then
               exit 0
             fi
-            echo "Maven Wrapper setup failed. Retrying in ${delay}s."
             sleep "$delay"
           done
-          ./mvnw --version
+          echo "Trying the Google mirror of Maven Central for the Maven distribution."
+          export MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2
+          MVNW_VERBOSE=true ./mvnw --version
+          printf 'MVNW_REPOURL=%s\n' "$MVNW_REPOURL" >> "$GITHUB_ENV"
 
       - name: Check formatting
         run: ./mvnw -B -ntp spotless:check
