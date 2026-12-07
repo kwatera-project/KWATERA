@@ -1,4 +1,8 @@
-import {GATEWAY_BASE_URL} from "./apiConfig.ts";
+import {GATEWAY_BASE_URL, IS_DEMO_MODE} from "./apiConfig.ts";
+import {
+    createDemoReview, deleteDemoReview, getDemoMyReviews, getDemoReviewDetails, getDemoReviewPage,
+    getDemoReviewSummary, translateDemoReview, updateDemoReview,
+} from "../demo/demoReviews";
 import type {
     CreateReviewRequest,
     ReviewAiSummary,
@@ -16,6 +20,7 @@ export async function getReviewSummary(
     language: "en" | "pl",
     signal: AbortSignal
 ): Promise<ReviewAiSummary | null> {
+    if (IS_DEMO_MODE) return getDemoReviewSummary(kind, id, language);
     const scope = kind === "property" ? "properties" : "units";
     const res = await fetch(
         `${API_URL}/${scope}/${id}/summary?language=${language}`,
@@ -32,6 +37,7 @@ export async function getReviewsForUnit(
     page: number = 0,
     size: number = 10
 ): Promise<ReviewPageDto> {
+    if (IS_DEMO_MODE) return getDemoReviewPage("unit", unitId, page, size);
     const res = await fetch(`${API_URL}/units/${unitId}?page=${page}&size=${size}`, {
         method: "GET",
     });
@@ -49,6 +55,7 @@ export async function getReviewsForProperty(
     page: number = 0,
     size: number = 10
 ): Promise<ReviewPageDto> {
+    if (IS_DEMO_MODE) return getDemoReviewPage("property", propertyId, page, size);
     const res = await fetch(`${API_URL}/properties/${propertyId}?page=${page}&size=${size}`, {
         method: "GET",
     });
@@ -66,6 +73,7 @@ export async function createReview(
     rating: number,
     comment?: string
 ): Promise<ReviewResponseDto> {
+    if (IS_DEMO_MODE) return createDemoReview(reservationId, rating, comment);
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -94,6 +102,7 @@ export async function createReview(
 }
 
 export async function getMyReviews(): Promise<ReviewResponseDto[]> {
+    if (IS_DEMO_MODE) return getDemoMyReviews();
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -116,6 +125,7 @@ export async function getMyReviews(): Promise<ReviewResponseDto[]> {
 }
 
 export async function getReviewDetails(reviewId: string): Promise<ReviewResponseDto> {
+    if (IS_DEMO_MODE) return getDemoReviewDetails(reviewId);
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -142,6 +152,7 @@ export async function updateReview(
     rating?: number,
     comment?: string
 ): Promise<ReviewResponseDto> {
+    if (IS_DEMO_MODE) return updateDemoReview(reviewId, rating, comment);
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -169,6 +180,7 @@ export async function updateReview(
 }
 
 export async function deleteReview(reviewId: string): Promise<void> {
+    if (IS_DEMO_MODE) return deleteDemoReview(reviewId);
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -192,6 +204,7 @@ export async function translateReview(
     reviewId: string,
     targetLanguage: "en" | "pl"
 ): Promise<ReviewTranslationResponse> {
+    if (IS_DEMO_MODE) return translateDemoReview(reviewId, targetLanguage);
     const res = await fetch(`${API_URL}/${reviewId}/translation`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

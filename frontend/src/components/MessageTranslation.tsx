@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { translateMessage } from "../api/conversationApi";
+import { IS_DEMO_MODE } from "../api/apiConfig";
+import { hasDemoMessageTranslation } from "../demo/demoConversations";
 
 export default function MessageTranslation({ conversationId, messageId, content, language }: {
     conversationId: string; messageId: string; content: string; language: string;
@@ -36,12 +38,13 @@ export default function MessageTranslation({ conversationId, messageId, content,
 
     return <>
         <p lang={showOriginal ? undefined : language} className="text-base leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{showOriginal ? content : translated}</p>
-        <div className="space-y-1">
+        {(!IS_DEMO_MODE || hasDemoMessageTranslation(conversationId, messageId, language)) && <div className="space-y-1">
             <button type="button" disabled={loading} className="chat-inline-action"
                 onClick={() => showOriginal ? void translate() : setShowOriginal(true)}>
                 {t(loading ? "chat.translation.loading" : showOriginal ? "chat.translation.translate" : "chat.translation.original")}
             </button>
+            {IS_DEMO_MODE && !showOriginal && <p className="text-sm">{t("demo.aiTranslation")}</p>}
             {error && <p role="alert" className="chat-feedback-error">{t("chat.translation.error")}</p>}
-        </div>
+        </div>}
     </>;
 }

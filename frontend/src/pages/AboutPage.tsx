@@ -1,4 +1,5 @@
 import { Brain, Scan, Calendar, LayoutDashboard, Server, Database, Code } from 'lucide-react';
+import { useState } from "react";
 import {useTranslation} from "react-i18next"
 
 interface TeamMember {
@@ -12,6 +13,29 @@ interface TeamMember {
     image?: string;
 }
 
+function TeamAvatar({ member }: { member: TeamMember }) {
+    const [imageFailed, setImageFailed] = useState(false);
+
+    if (!member.image || imageFailed) {
+        return (
+            <div aria-hidden="true" className={`w-24 h-24 rounded-full ${member.bgColor} flex items-center justify-center font-bold text-xl border border-brand-accent shadow-inner`}>
+                {member.initials}
+            </div>
+        );
+    }
+
+    return (
+        <div className="w-24 h-24 rounded-full overflow-hidden border border-brand-accent shadow-inner">
+            <img
+                src={`${import.meta.env.BASE_URL}team/${member.image}`}
+                alt={member.name}
+                onError={() => setImageFailed(true)}
+                className="w-full h-full object-cover scale-105"
+            />
+        </div>
+    );
+}
+
 export default function AboutPage() {
     const {t} = useTranslation();
     const teamMembers: TeamMember[] = [
@@ -23,7 +47,7 @@ export default function AboutPage() {
             linkedin: "https://www.linkedin.com/in/zuzanna-adamczyk-26a56928a/",
             initials: "ZA",
             bgColor: "bg-brand-accent text-brand-primary",
-            image: "https://media.licdn.com/dms/image/v2/D4D03AQG-Nzan5fxIqw/profile-displayphoto-scale_400_400/B4DZypIThDH4Ag-/0/1772364056913?e=1782345600&v=beta&t=dJv1F7PmYzt7IprARrV9NEoCF1wkc61bViDR03qoOvw"
+            image: "zuzanna-adamczyk.jpeg"
         },
         {
             name: "Łukasz Jęcek",
@@ -33,7 +57,7 @@ export default function AboutPage() {
             linkedin: "https://www.linkedin.com/in/lukasz-jecek",
             initials: "ŁJ",
             bgColor: "bg-brand-accent text-brand-primary",
-            image: "https://media.licdn.com/dms/image/v2/D4D03AQEPl_ZjzTMrLQ/profile-displayphoto-scale_400_400/B4DZ1GO2n_IYAg-/0/1774999796059?e=1782345600&v=beta&t=3reSXKEcy20lX6dwpn2-rIF-JkXbUkgjRjJxqnErcFc"
+            image: "lukasz-jecek.jpg"
         },
         {
             name: "Nadzeya Silchankava",
@@ -43,7 +67,7 @@ export default function AboutPage() {
             linkedin: "https://www.linkedin.com/in/nadzeya-silchankava/",
             initials: "NS",
             bgColor: "bg-brand-accent text-brand-primary",
-            image: "https://media.licdn.com/dms/image/v2/D4D03AQE_aChgY43qbQ/profile-displayphoto-scale_400_400/B4DZ0ptqeLI0Ag-/0/1774521351351?e=1782345600&v=beta&t=yoD_W1SRPieWYGMuWUGMFiBmgvMtRTXnZAWd2qlsCMI"
+            image: "nadzeya-silchankava.jpg"
         },
         {
             name: "Alicja Świercz",
@@ -53,7 +77,7 @@ export default function AboutPage() {
             linkedin: "https://www.linkedin.com/in/alicjaswiers/",
             initials: "AŚ",
             bgColor: "bg-brand-accent text-brand-primary",
-            image: "https://media.licdn.com/dms/image/v2/D4D03AQF3mQWeHKZC0Q/profile-displayphoto-scale_400_400/B4DZ6o31UOH4Ag-/0/1780949670275?e=1782345600&v=beta&t=EwpL05Qu1k0ab5Uf5Ws1koAIyYo-wgEIZw2YtL9d2G0"
+            image: "alicja-swiercz.jpg"
         }
     ];
 
@@ -319,19 +343,7 @@ export default function AboutPage() {
                             <div key={member.name} className="bg-white border border-brand-accent rounded-2xl p-6 flex flex-col justify-between hover:shadow-md transition-all duration-305 hover:-translate-y-0.5">
                                 <div className="space-y-4">
                                     <div className="flex justify-center">
-                                        {member.image ? (
-                                            <div className="w-24 h-24 rounded-full overflow-hidden border border-brand-accent shadow-inner">
-                                                <img 
-                                                    src={member.image} 
-                                                    alt={member.name} 
-                                                    className="w-full h-full object-cover scale-105"
-                                                />
-                                            </div>
-                                        ) : (
-                                            <div className={`w-24 h-24 rounded-full ${member.bgColor} flex items-center justify-center font-bold text-xl border border-brand-accent shadow-inner`}>
-                                                {member.initials}
-                                            </div>
-                                        )}
+                                        <TeamAvatar member={member} />
                                     </div>
                                     <div className="text-center space-y-2">
                                         <h4 className="font-bold text-brand-primary text-lg leading-none">{member.name}</h4>

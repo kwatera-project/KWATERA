@@ -9,6 +9,8 @@ import {
     translateReview,
 } from "../api/reviewApi";
 import type { ReviewAiSummary, ReviewPageDto } from "../types/review";
+import { IS_DEMO_MODE } from "../api/apiConfig";
+import { hasDemoReviewTranslation } from "../demo/demoReviews";
 import { getLocaleCode } from "../utils/locale";
 
 type TranslationLanguage = "en" | "pl";
@@ -245,7 +247,7 @@ function ReviewsContent({ kind, accommodationId }: ReviewsSectionProps) {
 
             {summary && (
                 <section lang={targetLanguage} className="mb-5 space-y-3 rounded-lg bg-brand-bg p-4">
-                    <h3 className="font-semibold text-brand-main">{t("reviews.aiTitle")}</h3>
+                    <h3 className="font-semibold text-brand-main">{t(IS_DEMO_MODE ? "demo.aiSummary" : "reviews.aiTitle")}</h3>
                     <p className="break-words text-sm leading-relaxed">{summary.summary}</p>
                     <div className="grid gap-3 sm:grid-cols-2">
                         {(["pros", "cons"] as const).map(group => summary[group].length > 0 && (
@@ -373,7 +375,10 @@ function ReviewsContent({ kind, accommodationId }: ReviewsSectionProps) {
                                                                 : review.comment}
                                                         </p>
 
-                                                        {alreadyInTargetLanguage ? (
+                                                        {IS_DEMO_MODE && isShowingTranslation && (
+                                                            <p className="text-sm text-brand-muted">{t("demo.aiTranslation")}</p>
+                                                        )}
+                                                        {(!IS_DEMO_MODE || hasDemoReviewTranslation(review.id, review.comment)) && (alreadyInTargetLanguage ? (
                                                             <p
                                                                 role="status"
                                                                 className="text-sm text-brand-muted"
@@ -404,7 +409,7 @@ function ReviewsContent({ kind, accommodationId }: ReviewsSectionProps) {
                                                                         ? t("reviews.showTranslation")
                                                                         : t("reviews.translate")}
                                                             </button>
-                                                        )}
+                                                        ))}
 
                                                                 {translationErrors[translationKey] && (
                                                                     <p

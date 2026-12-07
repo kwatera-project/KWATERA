@@ -120,7 +120,7 @@ function ConversationScreen({ conversationId, userId, token, onRetry }: {
 
     const composerError = chat.operationError === "send" || chat.operationError === "invalidMessage" ? chat.operationError : null;
     const historyError = chat.operationError === "older" || chat.operationError === "refresh" ? chat.operationError : null;
-    const connectionWarning = chat.connectionStatus !== "connected" && chat.connectionStatus !== "connecting";
+    const connectionWarning = chat.connectionStatus !== "connected" && chat.connectionStatus !== "connecting" && chat.connectionStatus !== "local";
     return (
         <section aria-labelledby="chat-title" className="min-h-0 flex-1 flex flex-col overflow-y-auto overscroll-contain">
             <header className={`grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-brand-accent px-3 py-2 sm:px-4 md:gap-3 ${inboxCollapsed ? "md:grid-cols-[auto_minmax(0,1fr)_auto]" : ""}`}>

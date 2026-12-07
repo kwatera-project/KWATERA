@@ -1,7 +1,6 @@
 import { GATEWAY_BASE_URL, IS_DEMO_MODE } from "./apiConfig";
-import { demoAdminReservations, demoGuestReservations, demoOccupancy, demoReservations } from "../demo/demoReservations";
+import { demoAdminReservations, demoGuestReservations, demoOccupancy, demoReservations, type DemoReservation } from "../demo/demoReservations";
 import { demoOccupiedDatesByUnit, demoProperties, demoUnitsByProperty } from "../demo/demoProperties";
-import type { ReservationDetails } from "../types/reservation";
 
 const API_URL = `${GATEWAY_BASE_URL}/api/v1/reservations`;
 let demoCreatedReservationCounter = 1;
@@ -94,7 +93,7 @@ export async function createManualReservation(
         const guestName = `${guestDetails.firstName} ${guestDetails.lastName}`.trim();
         const reservationId = `demo-manual-reservation-${demoCreatedReservationCounter++}`;
 
-        const reservation: ReservationDetails = {
+        const reservation: DemoReservation = {
             id: reservationId,
             unitId,
             guestName,

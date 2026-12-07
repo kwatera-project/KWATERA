@@ -10,6 +10,8 @@ import { decodeJwt } from "../utils/jwtUtils";
 import { conversationAccessError, conversationActivity, INBOX_PAGE_SIZE, sortConversations } from "../utils/conversationInbox";
 import { getLocaleCode } from "../utils/locale";
 import { useAuthToken } from "../hooks/useAuthToken";
+import { IS_DEMO_MODE } from "../api/apiConfig";
+import { DEMO_CONVERSATIONS_CHANGED } from "../demo/demoConversations";
 
 const button = "chat-secondary";
 
@@ -144,7 +146,11 @@ function Inbox({ token, userId, selected, deniedIds, onCollapse, onRetry }: { se
             }
         }
         void load();
-        return () => { active = false; };
+        if (IS_DEMO_MODE) window.addEventListener(DEMO_CONVERSATIONS_CHANGED, load);
+        return () => {
+            active = false;
+            if (IS_DEMO_MODE) window.removeEventListener(DEMO_CONVERSATIONS_CHANGED, load);
+        };
     }, [token, userId, initialSelection]);
 
     return (

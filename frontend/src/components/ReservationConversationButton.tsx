@@ -7,23 +7,30 @@ import { decodeJwt, getUserRoles } from "../utils/jwtUtils";
 import { canOpenReservationConversation, conversationAccessError } from "../utils/conversationInbox";
 import { IS_DEMO_MODE } from "../api/apiConfig";
 import { useAuthToken } from "../hooks/useAuthToken";
+import { canOpenDemoConversation } from "../demo/demoConversations";
 
-export default function ReservationConversationButton({ reservationId, status, guestUserId, showReason = false }: {
+export default function ReservationConversationButton({ reservationId, status, guestUserId, showReason = false, buttonClassName }: {
     reservationId: string;
     status: string;
     guestUserId?: string;
     showReason?: boolean;
+    buttonClassName?: string;
 }) {
     const token = useAuthToken();
-    if (IS_DEMO_MODE || !token || !canOpenReservationConversation(getUserRoles(token), decodeJwt(token)?.userId, guestUserId)) return null;
-    return <ConversationAction key={`${token}:${reservationId}`} token={token} reservationId={reservationId} status={status} showReason={showReason} />;
+    if (!token) return null;
+    const canOpen = IS_DEMO_MODE
+        ? canOpenDemoConversation(reservationId, token)
+        : canOpenReservationConversation(getUserRoles(token), decodeJwt(token)?.userId, guestUserId);
+    if (!canOpen) return null;
+    return <ConversationAction key={`${token}:${reservationId}`} token={token} reservationId={reservationId} status={status} showReason={showReason} buttonClassName={buttonClassName} />;
 }
 
-function ConversationAction({ token, reservationId, status, showReason }: {
+function ConversationAction({ token, reservationId, status, showReason, buttonClassName }: {
     token: string;
     showReason: boolean;
     reservationId: string;
     status: string;
+    buttonClassName?: string;
 }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -71,7 +78,7 @@ function ConversationAction({ token, reservationId, status, showReason }: {
     }
 
     return (
-        <div className={`min-w-0 text-left ${showReason ? "max-w-[18rem]" : "w-40 max-w-full"}`}>
+        <div className={`min-w-0 text-left ${showReason ? "max-w-[18rem]" : buttonClassName ? "max-w-full" : "w-40 max-w-full"}`}>
             {unavailable ? <div ref={statusRef} role="status" tabIndex={-1} className="rounded text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-primary">
                 <p className="flex min-h-11 items-center gap-2 text-xs font-bold">
                     <MessageSquare size={14} className="shrink-0" aria-hidden="true" />{t("inbox.unavailable")}
@@ -82,7 +89,7 @@ function ConversationAction({ token, reservationId, status, showReason }: {
                 <Link to="/login" className="chat-secondary w-full">{t("chat.login")}</Link>
             </> : <>
                 <button type="button" onClick={() => void openConversation()} disabled={loading}
-                    aria-busy={loading} className={`chat-secondary ${showReason ? "" : "w-full text-xs"}`}>
+                    aria-busy={loading} className={buttonClassName ?? `chat-secondary ${showReason ? "" : "w-full text-xs"}`}>
                     {loading ? <Loader2 size={14} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                         : <MessageSquare size={14} className="shrink-0" aria-hidden="true" />}
                     {t(loading ? "inbox.opening" : error ? "inbox.retryOpen" : "inbox.open")}

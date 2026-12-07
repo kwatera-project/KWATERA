@@ -51,6 +51,9 @@ export default function LoginForm() {
                             <div className="space-y-3 p-4 bg-amber-50 border border-amber-200 rounded-xl">
                                 <p className="text-xs font-black uppercase tracking-wider text-amber-900 text-center">{t('demo.login')}</p>
                                 <DemoRoleSelector />
+                                <Link to="/forgot-password" className="block text-center text-sm font-bold text-[#42211D] hover:underline">
+                                    {t("login.forgotPassword")}
+                                </Link>
                             </div>
                         )}
 
