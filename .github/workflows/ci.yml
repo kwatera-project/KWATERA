@@ -165,8 +165,17 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
-      - name: Make mvnw executable
-        run: chmod +x mvnw
+      - name: Prepare Maven Wrapper
+        run: |
+          chmod +x mvnw
+          for delay in 2 4; do
+            if ./mvnw --version; then
+              exit 0
+            fi
+            echo "Maven Wrapper setup failed. Retrying in ${delay}s."
+            sleep "$delay"
+          done
+          ./mvnw --version
 
       - name: Check formatting
         run: ./mvnw -B -ntp spotless:check
