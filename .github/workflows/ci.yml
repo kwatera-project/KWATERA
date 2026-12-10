@@ -129,6 +129,9 @@ jobs:
       run:
         working-directory: services/${{ matrix.service }}
 
+    env:
+      MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -175,9 +178,25 @@ jobs:
             sleep "$delay"
           done
           echo "Trying the Google mirror of Maven Central for the Maven distribution."
-          export MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2
+          export MVNW_REPOURL="$MAVEN_CENTRAL_MIRROR"
           MVNW_VERBOSE=true ./mvnw --version
           printf 'MVNW_REPOURL=%s\n' "$MVNW_REPOURL" >> "$GITHUB_ENV"
+
+      - name: Configure Maven Central mirror
+        if: ${{ matrix.service == 'billing-service' || matrix.service == 'review-service' }}
+        run: |
+          cat > "$RUNNER_TEMP/maven-settings.xml" <<EOF
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <url>$MAVEN_CENTRAL_MIRROR</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
+          printf 'MAVEN_ARGS=--settings %s\n' "$RUNNER_TEMP/maven-settings.xml" >> "$GITHUB_ENV"
 
       - name: Check formatting
         run: ./mvnw -B -ntp spotless:check
