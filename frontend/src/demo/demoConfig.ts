@@ -2,6 +2,7 @@ export type DemoRole = "guest" | "owner" | "admin";
 
 export const DEMO_TOKEN_STORAGE_KEY = "token";
 export const DEMO_ROLE_STORAGE_KEY = "kwatera-demo-role";
+export const DEMO_PASSWORD_RESET_TOKEN = "demo-reset";
 
 export function isDemoToken(token: string | null) {
     return !!token && token.startsWith("demo.");

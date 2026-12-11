@@ -62,7 +62,8 @@ function LoadingFallback() {
 
 function App() {
     const location = useLocation();
-    const showFooter = !/^\/conversations(?:\/|$)/.test(location.pathname) && !FULL_SCREEN_ROUTES.some((path) => location.pathname.includes(path));
+    const isConversationRoute = /^\/conversations(?:\/|$)/.test(location.pathname);
+    const showFooter = !isConversationRoute && !FULL_SCREEN_ROUTES.some((path) => location.pathname.includes(path));
 
     return (
         <CurrencyProvider>
@@ -76,8 +77,8 @@ function App() {
                 }}
             />
             <div className="min-h-screen flex flex-col bg-card">
-                <DemoModeBanner/>
                 <Navbar/>
+                <DemoModeBanner inline={isConversationRoute}/>
                 <main className="flex-1">
                     <Suspense fallback={<LoadingFallback />}>
                         <Routes>

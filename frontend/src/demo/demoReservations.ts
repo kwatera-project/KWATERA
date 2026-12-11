@@ -3,6 +3,7 @@ import { demoProperties, demoUnitsByProperty } from "./demoProperties";
 
 const ownerName = "Piotr Wisniewski";
 const ownerEmail = "owner.demo@kwatera.local";
+export type DemoReservation = ReservationDetails & { userId: string };
 
 const demoGuestProfiles: Record<string, { name: string; email: string }> = {
     "demo-user-guest": { name: "Adam Krawczyk", email: "guest.demo@kwatera.local" },
@@ -51,7 +52,7 @@ function reservation(
     currency: string,
     exchangeRate: number,
     guestMessage?: string
-): ReservationDetails {
+): DemoReservation {
     const unitInfo = unit(unitId);
     const guest = demoGuestProfiles[userId] ?? demoGuestProfiles["demo-user-guest"];
     const nights = Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86400000);
@@ -80,7 +81,7 @@ function reservation(
     };
 }
 
-export const demoReservations: ReservationDetails[] = [
+export const demoReservations: DemoReservation[] = [
     reservation("demo-reservation-0001", "demo-unit-entire-forest-cabin", "demo-user-guest", "2026-01-18", "2026-01-22", "COMPLETED", "2026-01-13T10:00:00Z", "PLN", 1, "Looking forward to a relaxing forest break!"),
     reservation("demo-reservation-0002", "demo-unit-entire-mountain-cabin", "demo-user-guest-4", "2026-02-17", "2026-02-24", "COMPLETED", "2026-02-12T10:00:00Z", "EUR", 4.35, "Traveling with the whole family, hoping for great views."),
     reservation("demo-reservation-0003", "demo-unit-entire-nature-cabin", "demo-user-guest-5", "2026-03-19", "2026-03-22", "COMPLETED", "2026-03-14T10:00:00Z", "PLN", 1),
@@ -107,6 +108,9 @@ export const demoReservations: ReservationDetails[] = [
     reservation("demo-reservation-0024", "demo-unit-beachside-apartment", "demo-user-guest-10", "2026-08-31", "2026-09-04", "PENDING", "2026-06-17T11:58:00Z", "PLN", 1),
     reservation("demo-reservation-0025", "demo-unit-executive-apartment", "demo-user-guest", "2026-09-25", "2026-09-28", "CANCELLED", "2026-05-28T14:30:00Z", "PLN", 1),
     reservation("demo-reservation-0026", "demo-unit-riverside-deluxe-apartment", "demo-user-guest-5", "2026-12-04", "2026-12-06", "CANCELLED", "2026-05-28T14:30:00Z", "PLN", 1, "Had to cancel due to a scheduling conflict."),
+    reservation("demo-reservation-0027", "demo-unit-entire-forest-cabin", "demo-user-guest-4", "2026-04-04", "2026-04-07", "COMPLETED", "2026-03-20T10:00:00Z", "PLN", 1),
+    reservation("demo-reservation-0028", "demo-unit-entire-forest-cabin", "demo-user-guest-5", "2026-04-11", "2026-04-14", "COMPLETED", "2026-04-01T10:00:00Z", "PLN", 1),
+    reservation("demo-reservation-0029", "demo-unit-premium-city-apartment", "demo-user-guest-6", "2026-05-23", "2026-05-26", "COMPLETED", "2026-05-07T10:00:00Z", "PLN", 1),
 ];
 
 export const demoAdminReservations = demoReservations.map((item) => ({

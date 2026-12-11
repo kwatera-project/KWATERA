@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { forgotPassword } from "../api/authApi";
+import { IS_DEMO_MODE } from "../api/apiConfig";
+import { DEMO_PASSWORD_RESET_TOKEN } from "../demo/demoConfig";
 
 export default function ForgotPasswordPage() {
     const { t } = useTranslation();
@@ -15,7 +17,7 @@ export default function ForgotPasswordPage() {
         setLoading(true);
         try {
             await forgotPassword(email);
-            toast.success(t("forgotPassword.successMessage"));
+            if (!IS_DEMO_MODE) toast.success(t("forgotPassword.successMessage"));
             setSubmitted(true);
         } catch {
             toast.error(t("forgotPassword.errorMessage"));
@@ -34,7 +36,7 @@ export default function ForgotPasswordPage() {
                     <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-xl p-8 sm:p-10 space-y-6">
                         <div className="text-center space-y-2">
                             <h1 className="text-2xl font-bold text-gray-900">{t("forgotPassword.title")}</h1>
-                            <p className="text-sm text-gray-500">{t("forgotPassword.subtitle")}</p>
+                            <p className="text-sm text-gray-500">{t(IS_DEMO_MODE ? "demo.passwordRequestHint" : "forgotPassword.subtitle")}</p>
                         </div>
 
                         {submitted ? (
@@ -45,9 +47,14 @@ export default function ForgotPasswordPage() {
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                                         </svg>
                                     </div>
-                                    <p className="text-sm font-semibold text-gray-800">
-                                        {t("forgotPassword.successMessage")}
+                                    <p role="status" className="text-sm font-semibold text-gray-800">
+                                        {t(IS_DEMO_MODE ? "demo.passwordEmail" : "forgotPassword.successMessage")}
                                     </p>
+                                    {IS_DEMO_MODE && (
+                                        <Link to={`/reset-password?token=${DEMO_PASSWORD_RESET_TOKEN}`} className="font-bold text-[#42211D] underline">
+                                            {t("demo.openPasswordLink")}
+                                        </Link>
+                                    )}
                                 </div>
                                 <div className="text-center">
                                     <Link to="/login" className="text-[#42211D] font-bold hover:underline">

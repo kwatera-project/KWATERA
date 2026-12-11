@@ -17,7 +17,7 @@ export interface ConversationState {
     fatalError: AccessError | "load" | null;
     operation: Operation | null;
     operationError: Operation | "invalidMessage" | null;
-    connectionStatus: ConnectionStatus;
+    connectionStatus: ConnectionStatus | "local";
 }
 
 export const emptyConversation: ConversationState = {
@@ -35,7 +35,7 @@ interface SessionOptions {
     getReservation: (id: string, signal: AbortSignal) => Promise<ReservationDetails>;
     getHistory: (id: string, params: MessageHistoryParams, signal: AbortSignal) => Promise<MessageHistoryResponse>;
     sendMessage: (id: string, data: SendMessageRequest, signal: AbortSignal) => Promise<MessageResponse>;
-    connect: (callbacks: {
+    connect?: (callbacks: {
         isCurrent: () => boolean;
         onStatus: (status: ConnectionStatus) => void;
         onReady: () => void;
@@ -170,6 +170,11 @@ export function createConversationSession(options: SessionOptions) {
 
     function reconnect() {
         if (!current() || !state.conversation) return;
+        if (!options.connect) {
+            update({ connectionStatus: "local" });
+            void synchronize();
+            return;
+        }
         clearTimeout(fallbackTimer);
         stopSocket();
         stopSocket = options.connect({

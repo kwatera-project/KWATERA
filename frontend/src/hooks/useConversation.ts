@@ -12,14 +12,13 @@ export function useConversation(conversationId: string, userId: string | undefin
     const sessionRef = useRef<ReturnType<typeof createConversationSession> | null>(null);
 
     useEffect(() => {
-        if (IS_DEMO_MODE) return;
         const isCurrent = () => localStorage.getItem("token") === token;
         const exp = decodeJwt(token)?.exp;
         const session = createConversationSession({
             conversationId, userId, isCurrent, onChange: setState,
             expiresAt: typeof exp === "number" ? exp * 1000 : undefined,
             getConversation, getHistory: getMessageHistory, sendMessage, getReservation: getReservationDetails,
-            connect: callbacks => connectConversationSocket({
+            connect: IS_DEMO_MODE ? undefined : callbacks => connectConversationSocket({
                 url: conversationSocketUrl(GATEWAY_BASE_URL, window.location.origin),
                 conversationId, token: token ?? "",
                 ...callbacks,

@@ -8,6 +8,8 @@ import { Home, Calendar, CreditCard, Info, Receipt, Droplet, FileText } from 'lu
 import {useTranslation} from "react-i18next"
 import ReservationConversationButton from "../components/ReservationConversationButton";
 
+const secondaryActionClassName = "px-4 py-2 text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg transition-all shadow-sm active:scale-95 inline-flex items-center justify-center gap-1.5 shrink-0";
+
 export default function MyReservationsPage() {
     const [reservations, setReservations] = useState<GuestReservation[]>([]);
     const [loading, setLoading] = useState(true);
@@ -136,12 +138,16 @@ export default function MyReservationsPage() {
                                                 {t('common.viewDetails')}
                                             </Link>
 
-                                            <ReservationConversationButton reservationId={res.id} status={res.status} />
+                                            <ReservationConversationButton
+                                                reservationId={res.id}
+                                                status={res.status}
+                                                buttonClassName={`${secondaryActionClassName} disabled:opacity-50`}
+                                            />
 
                                             {isBillEnabled ? (
                                                 <Link
                                                     to={`/settlements/${res.id}`}
-                                                    className="px-4 py-2 text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg transition-all shadow-sm active:scale-95 inline-flex items-center justify-center gap-1.5 shrink-0"
+                                                    className={secondaryActionClassName}
                                                 >
                                                     <Receipt size={14} />
                                                     {t('myReservations.viewBill')}
@@ -159,7 +165,7 @@ export default function MyReservationsPage() {
                                             {isWaterMeterEnabled ? (
                                                 <Link
                                                     to={`/settlements/${settlements[res.id]?.id}/meter-readings?unitId=${res.unitId}`}
-                                                    className="px-4 py-2 text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg transition-all shadow-sm active:scale-95 inline-flex items-center justify-center gap-1.5 shrink-0"
+                                                    className={secondaryActionClassName}
                                                 >
                                                     <Droplet size={14} />
                                                     {t('myReservations.waterMeter')}
@@ -177,7 +183,7 @@ export default function MyReservationsPage() {
                                             {showInvoice && (
                                                 <button
                                                     onClick={() => handleDownloadInvoice(res.id)}
-                                                    className="px-4 py-2 text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg transition-all shadow-sm active:scale-95 inline-flex items-center justify-center gap-1.5 shrink-0"
+                                                    className={secondaryActionClassName}
                                                 >
                                                     <FileText size={14} />
                                                     Download Invoice

@@ -1,4 +1,5 @@
-import { createDemoToken, DEMO_ROLE_STORAGE_KEY, DEMO_TOKEN_STORAGE_KEY, type DemoRole } from "./demoConfig";
+import { createDemoToken, DEMO_ROLE_STORAGE_KEY, DEMO_TOKEN_STORAGE_KEY, isDemoToken, type DemoRole } from "./demoConfig";
+import { decodeJwt } from "../utils/jwtUtils";
 
 export type DemoUser = {
     id: string;
@@ -51,6 +52,13 @@ export function getDemoUser(role: DemoRole | null = getSelectedDemoRole()) {
 export function getSelectedDemoRole(): DemoRole | null {
     const role = localStorage.getItem(DEMO_ROLE_STORAGE_KEY);
     return role === "guest" || role === "owner" || role === "admin" ? role : null;
+}
+
+export function getActiveDemoUser(token = localStorage.getItem(DEMO_TOKEN_STORAGE_KEY)) {
+    if (!isDemoToken(token)) return undefined;
+    const claims = decodeJwt(token);
+    if (typeof claims?.exp !== "number" || claims.exp * 1000 <= Date.now()) return undefined;
+    return Object.values(demoUsers).find(user => user.id === claims.userId && user.role === claims.role);
 }
 
 export function signInAsDemoRole(role: DemoRole) {

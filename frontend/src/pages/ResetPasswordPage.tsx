@@ -3,6 +3,8 @@ import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { resetPassword } from "../api/authApi";
+import { IS_DEMO_MODE } from "../api/apiConfig";
+import { DEMO_PASSWORD_RESET_TOKEN } from "../demo/demoConfig";
 
 export default function ResetPasswordPage() {
     const { t } = useTranslation();
@@ -30,7 +32,7 @@ export default function ResetPasswordPage() {
         setLoading(true);
         try {
             await resetPassword(token, password);
-            toast.success(t("resetPassword.successMessage"));
+            toast.success(t(IS_DEMO_MODE ? "demo.passwordReset" : "resetPassword.successMessage"));
             navigate("/login");
         } catch {
             toast.error(t("resetPassword.errorMessage"));
@@ -49,10 +51,10 @@ export default function ResetPasswordPage() {
                     <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl shadow-xl p-8 sm:p-10 space-y-6">
                         <div className="text-center space-y-2">
                             <h1 className="text-2xl font-bold text-gray-900">{t("resetPassword.title")}</h1>
-                            <p className="text-sm text-gray-500">{t("resetPassword.subtitle")}</p>
+                            <p className="text-sm text-gray-500">{t(IS_DEMO_MODE ? "demo.passwordResetHint" : "resetPassword.subtitle")}</p>
                         </div>
 
-                        {!token ? (
+                        {(!token || (IS_DEMO_MODE && token !== DEMO_PASSWORD_RESET_TOKEN)) ? (
                             <div className="space-y-4">
                                 <div className="p-4 rounded-lg text-sm font-medium bg-red-50 text-red-700 text-center">
                                     {t("resetPassword.errorMessage")}

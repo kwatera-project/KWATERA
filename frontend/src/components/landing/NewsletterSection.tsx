@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { subscribeToNewsletter } from "../../api/newsletterApi";
+import { IS_DEMO_MODE } from "../../api/apiConfig";
 import toast from "react-hot-toast";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -10,6 +11,7 @@ export default function NewsletterSection() {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demoStatus, setDemoStatus] = useState<"pending" | "confirmed" | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -29,7 +31,8 @@ export default function NewsletterSection() {
     setLoading(true);
     try {
       await subscribeToNewsletter(email);
-      toast.success("Please check your email to confirm subscription.");
+      if (IS_DEMO_MODE) setDemoStatus("pending");
+      else toast.success("Please check your email to confirm subscription.");
       setEmail("");
     } catch (err) {
       const error = err as { message?: string };
@@ -58,7 +61,17 @@ export default function NewsletterSection() {
             <p className="text-details mb-10 text-base md:text-xl font-medium leading-relaxed">
               {t("newsletterSection.description")}
             </p>
-            <form className="relative max-w-lg w-full flex flex-col sm:block gap-3" onSubmit={handleSubmit}>
+            {demoStatus ? (
+              <div className="space-y-3">
+                <p role="status">{t(demoStatus === "pending" ? "demo.newsletterEmail" : "demo.newsletterConfirmed")}</p>
+                {demoStatus === "pending" && (
+                  <button type="button" className="rounded-full bg-[rgb(var(--color-burgundy))] px-6 py-3 font-bold text-white"
+                    onClick={() => setDemoStatus("confirmed")}>
+                    {t("demo.confirmNewsletter")}
+                  </button>
+                )}
+              </div>
+            ) : <form className="relative max-w-lg w-full flex flex-col sm:block gap-3" onSubmit={handleSubmit}>
               <input 
                 type="email" 
                 placeholder={t("newsletterSection.emailPlaceholder")}
@@ -75,7 +88,7 @@ export default function NewsletterSection() {
               >
                 {loading ? "Subscribing..." : t("newsletterSection.subscribe")}
               </button>
-            </form>
+            </form>}
           </div>
         </div>
       </div>

@@ -56,8 +56,10 @@ Administrator roles (including mixed roles) do not enable actions for unrelated
 reservations. Their reservation action is shown only when the available reservation
 guest ID matches their user ID. An owner snapshotted in a conversation can still
 open it through the inbox or a direct link without assuming current unit ownership.
-Static demo mode hides messaging navigation and reservation actions because GitHub
-Pages has no conversation backend; it does not simulate conversations.
+In static demo mode, the guest and owner share a sample conversation for
+`demo-reservation-0017`. The inbox and reservation actions use local history
+and save new messages in the browser. The demo administrator has no access to the
+participants' messages.
 
 Sending uses the gateway REST API; persisted messages arrive live through native
 WebSocket/STOMP 1.2 at `/ws/conversations`. The URL follows `VITE_API_BASE_URL`,
@@ -130,8 +132,11 @@ The focused `review regressions` group covers cross-tab session invalidation,
 administrator participants, and reservation card geometry at 320, 390, 768, 1024,
 1280 and 1440 pixels with English/Polish labels and USD/EUR/PLN totals. It can be
 run after building with `bunx playwright test --grep 'review regressions'`.
-The demo script uses a separate Vite demo server at `http://127.0.0.1:4174`
-and verifies messaging stays hidden on navigation and reservation surfaces.
+The demo script serves a production build at `http://127.0.0.1:4174/KWATERA/`.
+It serves `404.html` at direct links the same way as GitHub Pages and checks
+messaging, review moderation and editing, and the simulated newsletter and
+password-reset emails. The scenarios assert zero backend requests and zero
+WebSocket connections.
 Test artifacts go to the system temporary directory. Optionally set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an existing Chromium executable and
 `KWATERA_SCREENSHOT_DIR` to an existing directory for screenshots.

@@ -2,6 +2,7 @@ import { GATEWAY_BASE_URL, IS_DEMO_MODE } from "./apiConfig";
 import { demoOccupancy, demoAdminReservations } from "../demo/demoReservations";
 import { demoBillingMetrics, demoReservationMetrics } from "../demo/demoReports";
 import { demoSystemEvents } from "../demo/demoSystemEvents";
+import { getDemoAdminReviews } from "../demo/demoReviews";
 import type {ReviewResponseDto} from "../types/review.ts";
 
 export type SystemEventType =
@@ -312,6 +313,7 @@ export async function getAdminUsers(page: number, size: number, role?: string, s
 }
 
 export async function getAdminReviews(startDate?: string, endDate?: string, dateType?: string): Promise<ReviewResponseDto[]> {
+    if (IS_DEMO_MODE) return getDemoAdminReviews(startDate, endDate, dateType);
     const token = localStorage.getItem("token");
 
     const params = new URLSearchParams();

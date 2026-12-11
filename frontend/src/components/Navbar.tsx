@@ -300,7 +300,7 @@ export default function Navbar({isSubpage}: NavbarProps = {}) {
                                         </>
                                     )}
 
-                                    {!IS_DEMO_MODE && (
+                                    {(!IS_DEMO_MODE || userRoles.includes("ROLE_GUEST") || userRoles.includes("ROLE_OWNER")) && (
                                         <Link to="/conversations"
                                               className="flex items-center gap-3 px-4 py-2.5 text-sm text-[rgb(var(--color-burgundy))] hover:bg-gray-50 transition-colors font-semibold">
                                             <MessageSquare size={16}/>

@@ -1,4 +1,9 @@
-import { GATEWAY_BASE_URL } from "./apiConfig";
+import { GATEWAY_BASE_URL, IS_DEMO_MODE } from "./apiConfig";
+import { ConversationApiError } from "./conversationApiError";
+import {
+    getDemoConversation, getDemoMessageHistory, listDemoConversations,
+    openDemoConversation, saveDemoMessage, translateDemoMessage,
+} from "../demo/demoConversations";
 import type {
     ConversationResponse,
     MessageHistoryParams,
@@ -7,15 +12,7 @@ import type {
     SendMessageRequest,
 } from "../types/conversation";
 
-export class ConversationApiError extends Error {
-    readonly status: number | null;
-
-    constructor(message: string, status: number | null, options?: ErrorOptions) {
-        super(message, options);
-        this.name = "ConversationApiError";
-        this.status = status;
-    }
-}
+export { ConversationApiError } from "./conversationApiError";
 
 async function request<T>(path: string, fallbackMessage: string, init?: RequestInit): Promise<T> {
     const token = localStorage.getItem("token");
@@ -53,6 +50,7 @@ async function request<T>(path: string, fallbackMessage: string, init?: RequestI
 }
 
 export async function getOrCreateConversation(reservationId: string): Promise<ConversationResponse> {
+    if (IS_DEMO_MODE) return openDemoConversation(reservationId);
     return request(
         `/api/v1/reservations/${encodeURIComponent(reservationId)}/conversation`,
         "Failed to get or create conversation",
@@ -61,10 +59,12 @@ export async function getOrCreateConversation(reservationId: string): Promise<Co
 }
 
 export async function getConversations(): Promise<ConversationResponse[]> {
+    if (IS_DEMO_MODE) return listDemoConversations();
     return request("/api/v1/conversations", "Failed to fetch conversations");
 }
 
 export async function translateMessage(conversationId: string, messageId: string, targetLanguage: string, signal?: AbortSignal): Promise<{ translatedText: string; sourceLanguage: string; targetLanguage: string }> {
+    if (IS_DEMO_MODE) return translateDemoMessage(conversationId, messageId, targetLanguage);
     return request(
         `/api/v1/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}/translation`,
         "Failed to translate message",
@@ -73,6 +73,7 @@ export async function translateMessage(conversationId: string, messageId: string
 }
 
 export async function getConversation(conversationId: string, signal?: AbortSignal): Promise<ConversationResponse> {
+    if (IS_DEMO_MODE) return getDemoConversation(conversationId);
     return request(
         `/api/v1/conversations/${encodeURIComponent(conversationId)}`,
         "Failed to fetch conversation",
@@ -85,6 +86,7 @@ export async function sendMessage(
     data: SendMessageRequest,
     signal?: AbortSignal,
 ): Promise<MessageResponse> {
+    if (IS_DEMO_MODE) return saveDemoMessage(conversationId, data.content);
     return request(
         `/api/v1/conversations/${encodeURIComponent(conversationId)}/messages`,
         "Failed to send message",
@@ -102,6 +104,7 @@ export async function getMessageHistory(
     params: MessageHistoryParams = {},
     signal?: AbortSignal,
 ): Promise<MessageHistoryResponse> {
+    if (IS_DEMO_MODE) return getDemoMessageHistory(conversationId, params);
     const query = new URLSearchParams();
     if (params.limit !== undefined) {
         query.set("limit", params.limit.toString());
